@@ -1,5 +1,6 @@
 import TurndownService from 'turndown';
 import { gfm } from 'turndown-plugin-gfm';
+import { zipSync } from 'fflate';
 
 function classesOf(node) {
   return (node.getAttribute?.('class') || '').split(/\s+/).filter(Boolean);
@@ -106,15 +107,78 @@ document.addEventListener('copy', (e) => {
   e.preventDefault();
 });
 
-function articleMarkdown() {
+function articleMarkdown(imageMap) {
   const body = document.querySelector('.markdown-body');
   if (!body) return '';
 
   const clone = body.cloneNode(true);
   clone.querySelectorAll('.md-tools, .md-post-title, .anchorjs-link, script, style').forEach((n) => n.remove());
 
+  if (imageMap) {
+    clone.querySelectorAll('img').forEach((img) => {
+      const src = img.getAttribute('data-src') || img.getAttribute('src') || '';
+      const name = imageMap.get(new URL(src, location.href).href);
+      if (name) img.setAttribute('src', `Images/${name}`);
+    });
+  }
+
   const title = (document.querySelector('#seo-header') || {}).textContent || document.title;
   return `# ${title.trim()}\n\n${htmlToMarkdown(clone.innerHTML)}\n`;
+}
+
+function articleImageUrls() {
+  const body = document.querySelector('.markdown-body');
+  if (!body) return [];
+
+  const urls = [];
+  body.querySelectorAll('img').forEach((img) => {
+    const raw = img.getAttribute('data-src') || img.getAttribute('src') || '';
+    if (!raw || raw.startsWith('data:')) return;
+
+    const abs = new URL(raw, location.href).href;
+    if (!urls.includes(abs)) urls.push(abs);
+  });
+  return urls;
+}
+
+function fileNameFromUrl(url, taken) {
+  let name = decodeURIComponent(url.split('?')[0].split('#')[0].split('/').pop() || 'image');
+  name = name.replace(/[\\/:*?"<>|]/g, '') || 'image';
+  if (!/\.[a-z0-9]+$/i.test(name)) name += '.png';
+
+  if (!taken.has(name)) return name;
+
+  const dot = name.lastIndexOf('.');
+  const stem = dot > 0 ? name.slice(0, dot) : name;
+  const ext = dot > 0 ? name.slice(dot) : '';
+  let i = 1;
+  while (taken.has(`${stem}-${i}${ext}`)) i++;
+  return `${stem}-${i}${ext}`;
+}
+
+async function fetchImages(urls) {
+  const taken = new Set();
+  const map = new Map();
+  const files = {};
+
+  await Promise.all(
+    urls.map(async (url) => {
+      try {
+        const res = await fetch(url, { credentials: 'same-origin' });
+        if (!res.ok) return;
+
+        const buf = new Uint8Array(await res.arrayBuffer());
+        const name = fileNameFromUrl(url, taken);
+        taken.add(name);
+        map.set(url, name);
+        files[name] = buf;
+      } catch (err) {
+        /* skip unreachable image */
+      }
+    })
+  );
+
+  return { map, files };
 }
 
 function slugify(text) {
@@ -157,17 +221,37 @@ function makeButton(label) {
   return btn;
 }
 
-function downloadMarkdown(header) {
-  const md = articleMarkdown();
-  const blob = new Blob([md], { type: 'text/markdown;charset=utf-8' });
+function triggerDownload(blob, filename) {
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = `${slugify(header.textContent || document.title)}.md`;
+  a.download = filename;
   document.body.appendChild(a);
   a.click();
   a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+async function downloadArticle(header) {
+  const name = slugify(header.textContent || document.title);
+  const urls = articleImageUrls();
+
+  if (!urls.length) {
+    triggerDownload(new Blob([articleMarkdown()], { type: 'text/markdown;charset=utf-8' }), `${name}.md`);
+    return 'md';
+  }
+
+  const { map, files } = await fetchImages(urls);
+  const md = articleMarkdown(map);
+
+  const entries = { [`${name}/${name}.md`]: new TextEncoder().encode(md) };
+  for (const [file, data] of Object.entries(files)) {
+    entries[`${name}/Images/${file}`] = data;
+  }
+
+  const zipped = zipSync(entries, { level: 6 });
+  triggerDownload(new Blob([zipped], { type: 'application/zip' }), `${name}.zip`);
+  return 'zip';
 }
 
 function mountToolbar() {
@@ -189,7 +273,19 @@ function mountToolbar() {
   });
 
   const downloadBtn = makeButton('下载 Markdown');
-  downloadBtn.addEventListener('click', () => downloadMarkdown(header));
+  downloadBtn.addEventListener('click', async () => {
+    if (downloadBtn.dataset.busy) return;
+    const label = downloadBtn.textContent;
+    downloadBtn.textContent = '打包中…';
+    try {
+      const kind = await downloadArticle(header);
+      downloadBtn.textContent = label;
+      flash(downloadBtn, kind === 'zip' ? '已打包下载' : '已下载');
+    } catch (err) {
+      downloadBtn.textContent = label;
+      flash(downloadBtn, '下载失败');
+    }
+  });
 
   bar.appendChild(copyBtn);
   bar.appendChild(downloadBtn);

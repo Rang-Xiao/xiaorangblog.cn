@@ -30,7 +30,7 @@ tags:
 
 ### 双人实现基本的协作与回退
 
-![OIP-C](C:\Users\xiaorang\Desktop\OIP-C.webp)
+![OIP-C](OIP-C.webp)
 
 ## Plastic 进阶
 

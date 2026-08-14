@@ -2,15 +2,17 @@
   "name": "xiaorangblog",
   "version": "1.0.0",
   "private": true,
-  "description": "Xiaorang's blog source",
+  "description": "Rang Xiao's blog source",
   "hexo": {
     "version": "8.1.2"
   },
   "scripts": {
+    "prepare": "git config core.hooksPath .githooks || exit 0",
+    "images": "node tools/collect-images.mjs",
     "bundle": "esbuild tools/md-copy.src.js --bundle --minify --format=iife --target=es2018 --outfile=source/js/md-copy.js",
-    "build": "npm run bundle && hexo generate",
+    "build": "npm run images && npm run bundle && hexo generate",
     "clean": "hexo clean",
-    "server": "npm run bundle && hexo server",
+    "server": "npm run images && npm run bundle && hexo server",
     "new": "hexo new"
   },
   "license": "MIT",
@@ -32,6 +34,7 @@
   },
   "devDependencies": {
     "esbuild": "^0.28.2",
+    "fflate": "^0.8.3",
     "jsdom": "^30.0.1",
     "turndown": "^7.2.4",
     "turndown-plugin-gfm": "^1.0.2"

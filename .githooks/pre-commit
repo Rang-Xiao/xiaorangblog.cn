@@ -1,0 +1,13 @@
+#!/bin/sh
+# Auto-import local absolute-path images referenced by posts, then stage the result.
+
+if ! command -v node >/dev/null 2>&1; then
+  echo "[pre-commit] node not found, skip image collection"
+  exit 0
+fi
+
+node tools/collect-images.mjs || exit 1
+
+git add source/_posts
+
+exit 0
