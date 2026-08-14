@@ -1,4 +1,6 @@
 node_modules/
-dist/
-.vite/
+public/
+db.json
+.deploy*/
 npm-debug.log*
+.DS_Store
