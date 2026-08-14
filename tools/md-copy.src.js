@@ -195,7 +195,7 @@ function mountToolbar() {
   bar.appendChild(downloadBtn);
 
   const title = document.createElement('h1');
-  title.className = 'md-post-title';
+  title.className = 'md-post-title toc-ignore';
   title.textContent = (header.textContent || document.title).trim();
 
   body.prepend(bar);
