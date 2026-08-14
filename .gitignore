@@ -4,3 +4,4 @@ db.json
 .deploy*/
 npm-debug.log*
 .DS_Store
+source/js/md-copy.js 

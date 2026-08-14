@@ -1,0 +1,56 @@
+.md-post-title {
+  margin: 0 0 1rem;
+  text-align: center;
+  font-size: 1.9rem;
+  font-weight: 600;
+  line-height: 1.35;
+  word-break: break-word;
+}
+
+.md-tools {
+  display: flex;
+  justify-content: center;
+  gap: 0.75rem;
+  margin: 0 0 1.8rem;
+}
+
+.md-tools-btn {
+  min-width: 10.5rem;
+  border: 1px solid rgba(128, 128, 128, 0.35);
+  border-radius: 4px;
+  background: transparent;
+  color: inherit;
+  font-size: 0.85rem;
+  line-height: 1.5;
+  padding: 0.35rem 0.9rem;
+  cursor: pointer;
+  opacity: 0.7;
+  transition: opacity 0.2s, border-color 0.2s, color 0.2s;
+}
+
+.md-tools-btn:hover {
+  opacity: 1;
+  border-color: rgba(128, 128, 128, 0.7);
+}
+
+.md-tools-btn.is-done {
+  opacity: 1;
+  color: #28a745;
+  border-color: #28a745;
+  cursor: default;
+}
+
+@media (max-width: 575px) {
+  .md-post-title {
+    font-size: 1.5rem;
+  }
+
+  .md-tools {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .md-tools-btn {
+    min-width: 0;
+  }
+}

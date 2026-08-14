@@ -7,9 +7,10 @@
     "version": "8.1.2"
   },
   "scripts": {
-    "build": "hexo generate",
+    "bundle": "esbuild tools/md-copy.src.js --bundle --minify --format=iife --target=es2018 --outfile=source/js/md-copy.js",
+    "build": "npm run bundle && hexo generate",
     "clean": "hexo clean",
-    "server": "hexo server",
+    "server": "npm run bundle && hexo server",
     "new": "hexo new"
   },
   "license": "MIT",
@@ -30,6 +31,7 @@
     "markdown-it-katex": "^2.0.3"
   },
   "devDependencies": {
+    "esbuild": "^0.28.2",
     "jsdom": "^30.0.1",
     "turndown": "^7.2.4",
     "turndown-plugin-gfm": "^1.0.2"

@@ -3,6 +3,12 @@
 # https://hexo.fluid-dev.com/docs/
 #---------------------------
 
+custom_js:
+  - /js/md-copy.js
+
+custom_css:
+  - /css/md-copy.css
+
 index:
   banner_img: /img/default.png
   slogan:
@@ -24,6 +30,7 @@ post:
       enable: false
   toc:
     enable: true
+    placement: left
     headingSelector: h1,h2,h3,h4,h5,h6
   copyright:
     enable: false
