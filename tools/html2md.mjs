@@ -4,7 +4,7 @@ import { JSDOM } from 'jsdom';
 import TurndownService from 'turndown';
 import { gfm } from 'turndown-plugin-gfm';
 
-const SRC_ROOT = 'd:/GithubRepos/blog';
+const SRC_ROOT = resolve('.');
 const OUT_POSTS = resolve('source/_posts');
 
 const targets = process.argv.slice(2);
