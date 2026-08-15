@@ -33,6 +33,12 @@
   border-color: rgba(128, 128, 128, 0.7);
 }
 
+.md-tools-btn.is-busy,
+.md-tools-btn:disabled {
+  opacity: 1;
+  cursor: wait;
+}
+
 .md-tools-btn.is-done {
   opacity: 1;
   color: #28a745;

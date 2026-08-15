@@ -156,10 +156,13 @@ function fileNameFromUrl(url, taken) {
   return `${stem}-${i}${ext}`;
 }
 
-async function fetchImages(urls) {
+async function fetchImages(urls, onProgress) {
   const taken = new Set();
   const map = new Map();
   const files = {};
+  let completed = 0;
+
+  onProgress?.(completed, urls.length);
 
   await Promise.all(
     urls.map(async (url) => {
@@ -174,6 +177,9 @@ async function fetchImages(urls) {
         files[name] = buf;
       } catch (err) {
         /* skip unreachable image */
+      } finally {
+        completed += 1;
+        onProgress?.(completed, urls.length);
       }
     })
   );
@@ -232,16 +238,24 @@ function triggerDownload(blob, filename) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-async function downloadArticle(header) {
+function waitForNextPaint() {
+  return new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+}
+
+async function downloadArticle(header, onProgress) {
   const name = slugify(header.textContent || document.title);
   const urls = articleImageUrls();
 
   if (!urls.length) {
+    onProgress?.({ phase: 'markdown' });
+    await waitForNextPaint();
     triggerDownload(new Blob([articleMarkdown()], { type: 'text/markdown;charset=utf-8' }), `${name}.md`);
-    return 'md';
+    return { kind: 'md' };
   }
 
-  const { map, files } = await fetchImages(urls);
+  const { map, files } = await fetchImages(urls, (completed, total) => {
+    onProgress?.({ phase: 'images', completed, total });
+  });
   const md = articleMarkdown(map);
 
   const entries = { [`${name}/${name}.md`]: new TextEncoder().encode(md) };
@@ -249,9 +263,21 @@ async function downloadArticle(header) {
     entries[`${name}/Images/${file}`] = data;
   }
 
+  onProgress?.({ phase: 'packing' });
+  await waitForNextPaint();
   const zipped = zipSync(entries, { level: 6 });
   triggerDownload(new Blob([zipped], { type: 'application/zip' }), `${name}.zip`);
-  return 'zip';
+  return { kind: 'zip', downloadedImages: Object.keys(files).length, totalImages: urls.length };
+}
+
+function showDownloadProgress(btn, progress) {
+  if (progress.phase === 'images') {
+    btn.textContent = `下载图片 ${progress.completed}/${progress.total}`;
+  } else if (progress.phase === 'packing') {
+    btn.textContent = '正在压缩…';
+  } else {
+    btn.textContent = '正在生成 Markdown…';
+  }
 }
 
 function mountToolbar() {
@@ -276,12 +302,20 @@ function mountToolbar() {
   downloadBtn.addEventListener('click', async () => {
     if (downloadBtn.dataset.busy) return;
     const label = downloadBtn.textContent;
-    downloadBtn.textContent = '打包中…';
+    downloadBtn.dataset.busy = '1';
+    downloadBtn.disabled = true;
+    downloadBtn.classList.add('is-busy');
     try {
-      const kind = await downloadArticle(header);
+      const result = await downloadArticle(header, (progress) => showDownloadProgress(downloadBtn, progress));
+      delete downloadBtn.dataset.busy;
+      downloadBtn.disabled = false;
+      downloadBtn.classList.remove('is-busy');
       downloadBtn.textContent = label;
-      flash(downloadBtn, kind === 'zip' ? '已打包下载' : '已下载');
+      flash(downloadBtn, result.kind === 'zip' ? `已打包下载 (${result.downloadedImages}/${result.totalImages})` : '已下载');
     } catch (err) {
+      delete downloadBtn.dataset.busy;
+      downloadBtn.disabled = false;
+      downloadBtn.classList.remove('is-busy');
       downloadBtn.textContent = label;
       flash(downloadBtn, '下载失败');
     }
@@ -294,8 +328,8 @@ function mountToolbar() {
   title.className = 'md-post-title toc-ignore';
   title.textContent = (header.textContent || document.title).trim();
 
-  body.prepend(bar);
   body.prepend(title);
+  body.prepend(bar);
 }
 
 if (document.readyState === 'loading') {

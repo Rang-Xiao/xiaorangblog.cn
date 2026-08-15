@@ -92,7 +92,7 @@ markdown:
   enable_rules:
   disable_rules:
   plugins:
-    - markdown-it-katex
+    - '@renbaoshuo/markdown-it-katex'
   anchors:
     level: 2
     collisionSuffix: ''
