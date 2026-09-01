@@ -3,6 +3,7 @@ import { createClient } from './admin/github.js';
 import { getToken, clearToken, login, verify } from './admin/auth.js';
 import { parsePost, buildPost, toLocalInput, fromLocalInput, slugify } from './admin/markdown.js';
 import { commitPost, watchBuild } from './admin/publish.js';
+import { currentTheme, toggleTheme, watchSystemTheme } from './admin/theme.js';
 
 const cfg = document.body.dataset;
 const md = new MarkdownIt({ html: true, linkify: true });
@@ -17,6 +18,7 @@ const ui = {
   userName: el('user-name'),
   userAvatar: el('user-avatar'),
   logoutBtn: el('logout-btn'),
+  themeBtn: el('theme-btn'),
   newBtn: el('new-post-btn'),
   postList: el('post-list'),
   title: el('field-title'),
@@ -258,6 +260,10 @@ async function enterEditor(token) {
 }
 
 function bindEvents() {
+  ui.themeBtn.addEventListener('click', () => {
+    ui.themeBtn.title = toggleTheme() === 'dark' ? '切换到浅色' : '切换到深色';
+  });
+
   ui.loginBtn.addEventListener('click', async () => {
     ui.loginError.hidden = true;
     ui.loginBtn.disabled = true;
@@ -314,6 +320,12 @@ function bindEvents() {
 }
 
 async function init() {
+  document.documentElement.dataset.theme = currentTheme();
+  ui.themeBtn.title = currentTheme() === 'dark' ? '切换到浅色' : '切换到深色';
+  watchSystemTheme((theme) => {
+    document.documentElement.dataset.theme = theme;
+  });
+
   bindEvents();
 
   const token = getToken();

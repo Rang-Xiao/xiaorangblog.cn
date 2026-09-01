@@ -5,6 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
   <title>写作后台 · Rang Xiao's Blog</title>
+  <script>
+    (function () {
+      var saved = localStorage.getItem('xr-admin-theme');
+      if (saved === 'dark' || saved === 'light') {
+        document.documentElement.dataset.theme = saved;
+      }
+    })();
+  </script>
   <link rel="stylesheet" href="/css/admin.css">
 </head>
 <body
@@ -22,6 +30,7 @@
         <img id="user-avatar" alt="" width="24" height="24">
         <span id="user-name"></span>
       </span>
+      <button id="theme-btn" class="btn btn-icon" type="button" title="切换深浅色">🌓</button>
       <button id="logout-btn" class="btn btn-ghost" hidden>退出</button>
     </div>
   </header>

@@ -6,6 +6,37 @@
   --admin-muted: #6a737d;
   --admin-accent: #2f6feb;
   --admin-danger: #d1242f;
+  --admin-hover: rgba(128, 128, 128, 0.12);
+  --admin-code-bg: rgba(128, 128, 128, 0.12);
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  --admin-bg: #16181d;
+  --admin-surface: #1f2229;
+  --admin-border: rgba(160, 160, 160, 0.24);
+  --admin-text: #e3e6ea;
+  --admin-muted: #9aa4b1;
+  --admin-accent: #58a6ff;
+  --admin-danger: #ff7b72;
+  --admin-hover: rgba(255, 255, 255, 0.08);
+  --admin-code-bg: rgba(255, 255, 255, 0.08);
+  color-scheme: dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --admin-bg: #16181d;
+    --admin-surface: #1f2229;
+    --admin-border: rgba(160, 160, 160, 0.24);
+    --admin-text: #e3e6ea;
+    --admin-muted: #9aa4b1;
+    --admin-accent: #58a6ff;
+    --admin-danger: #ff7b72;
+    --admin-hover: rgba(255, 255, 255, 0.08);
+    --admin-code-bg: rgba(255, 255, 255, 0.08);
+    color-scheme: dark;
+  }
 }
 
 * {
@@ -120,11 +151,11 @@ main {
 }
 
 .post-list li:hover {
-  background: rgba(128, 128, 128, 0.12);
+  background: var(--admin-hover);
 }
 
 .post-list li.is-active {
-  background: rgba(47, 111, 235, 0.12);
+  background: color-mix(in srgb, var(--admin-accent) 16%, transparent);
   color: var(--admin-accent);
 }
 
@@ -201,10 +232,38 @@ main {
 }
 
 .preview pre {
-  background: rgba(128, 128, 128, 0.12);
+  background: var(--admin-code-bg);
   padding: 0.6rem;
   border-radius: 4px;
   overflow-x: auto;
+}
+
+.preview code {
+  background: var(--admin-code-bg);
+  border-radius: 3px;
+  padding: 0.1em 0.3em;
+}
+
+.preview pre code {
+  background: none;
+  padding: 0;
+}
+
+.preview blockquote {
+  margin: 0.8rem 0;
+  padding-left: 0.8rem;
+  border-left: 3px solid var(--admin-border);
+  color: var(--admin-muted);
+}
+
+.preview table {
+  border-collapse: collapse;
+}
+
+.preview th,
+.preview td {
+  border: 1px solid var(--admin-border);
+  padding: 0.3rem 0.6rem;
 }
 
 .statusbar {
@@ -241,7 +300,8 @@ main {
 }
 
 .btn:hover:not(:disabled) {
-  border-color: rgba(128, 128, 128, 0.7);
+  border-color: var(--admin-muted);
+  background: var(--admin-hover);
 }
 
 .btn:disabled {
@@ -255,8 +315,19 @@ main {
   color: #fff;
 }
 
+.btn-primary:hover:not(:disabled) {
+  background: var(--admin-accent);
+  filter: brightness(1.1);
+}
+
 .btn-ghost {
   color: var(--admin-muted);
+}
+
+.btn-icon {
+  padding: 0.35rem 0.55rem;
+  line-height: 1;
+  font-size: 1rem;
 }
 
 .btn.block {
