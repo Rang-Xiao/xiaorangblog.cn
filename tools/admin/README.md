@@ -3,45 +3,48 @@
 浏览器打开 `https://xiaorangblog.cn/admin/`，用 GitHub 账号登录后即可写文章、拖图、提交，提交后 GitHub Actions 自动构建并发布。
 只有本仓库的 collaborator 能提交，权限由 GitHub API 校验。
 
-## 一次性配置
+## 架构
 
-### 1. 确认 GitHub Pages 走 Actions 部署
-
-仓库 Settings → Pages → Build and deployment → Source 为 **GitHub Actions**（当前已是）。
-流水线见 `.github/workflows/pages.yml`，push `main` 或手动 `Run workflow` 都会触发。
-
-### 2. 建 GitHub OAuth App
-
-GitHub Settings → Developer settings → OAuth Apps → New OAuth App：
-
-- Application name：随意
-- Homepage URL：`https://xiaorangblog.cn`
-- Authorization callback URL：`https://<你的worker子域>.workers.dev/callback`
-
-记下 Client ID，再 Generate a new client secret。
-
-### 3. 部署 Worker
-
-Cloudflare Dashboard → Workers & Pages → Create Worker，把 `tools/oauth-worker.js` 全文粘进去部署。
-然后在该 Worker 的 Settings → Variables 里加：
-
-| 名称 | 类型 | 值 |
-| --- | --- | --- |
-| `GITHUB_CLIENT_ID` | 变量 | OAuth App 的 Client ID |
-| `GITHUB_CLIENT_SECRET` | 机密 (Secret) | OAuth App 的 Client Secret |
-| `ALLOWED_ORIGIN` | 变量 | `https://xiaorangblog.cn` |
-
-`client_secret` 只存在 Worker，前端拿不到。
-
-### 4. 填 Worker 地址
-
-改 `source/admin/index.html` 里 `<body>` 的 `data-oauth-base`，换成 Worker 域名（不带斜杠结尾）：
-
-```html
-data-oauth-base="https://your-worker.workers.dev"
+```
+浏览器 /admin/  ──登录──▶  https://oauth.xiaorangblog.cn  （自有服务器，Caddy + Node）
+      │                          │
+      │◀──── access_token ───────┘
+      │
+      └──提交 md/图片──▶ GitHub API ──push main──▶ Actions (pages.yml) ──▶ GitHub Pages
 ```
 
-同一处还可改仓库、分支、文章目录等参数。改完提交，等构建完成即可使用。
+OAuth 端点没用 Cloudflare Workers，因为 `*.workers.dev` 在国内不可达。
+
+## 服务端组成
+
+| 位置 | 内容 |
+| --- | --- |
+| `/opt/xiaorang-oauth/oauth-server.js` | 零依赖 Node 服务，监听 `127.0.0.1:8787` |
+| `/etc/xiaorang-oauth.env` | Client ID / Secret 等环境变量，权限 600 |
+| `/etc/systemd/system/xiaorang-oauth.service` | 开机自启，异常自动重启 |
+| `/etc/caddy/Caddyfile` | 反代 `oauth.xiaorangblog.cn` → 本地服务，自动续签证书 |
+
+仓库里的 `deploy/` 目录是这三份文件的源，改完用下面命令同步：
+
+```bash
+scp deploy/oauth-server.js relay:/opt/xiaorang-oauth/oauth-server.js
+ssh relay "sudo systemctl restart xiaorang-oauth"
+```
+
+排查：
+
+```bash
+ssh relay "systemctl status xiaorang-oauth; sudo journalctl -u xiaorang-oauth -n 50"
+curl https://oauth.xiaorangblog.cn/healthz   # 应返回 ok
+```
+
+## 前置条件（已完成，换服务器时重做）
+
+1. DNS：`oauth` A 记录指向服务器 IP
+2. 云安全组放行 TCP 80、443
+3. GitHub OAuth App：callback 填 `https://oauth.xiaorangblog.cn/callback`
+4. `source/admin/index.html` 的 `data-oauth-base` 指向该域名
+5. GitHub Pages 的 Source 设为 GitHub Actions，流水线见 `.github/workflows/pages.yml`
 
 ## 用法
 
@@ -54,4 +57,4 @@ data-oauth-base="https://your-worker.workers.dev"
 
 - token 存在浏览器 localStorage，公共电脑用完点「退出」。
 - 页面已加 `noindex`，且 `_config.yml` 的 `skip_render` 排除了 `admin/**`。
-- 同名文件会被覆盖，改标题不会自动删除旧文件，需要删文仍走本地 Git。
+- 同名文件会被覆盖；改标题不会删除旧文件，删文仍走本地 Git。

@@ -1,0 +1,20 @@
+[Unit]
+Description=xiaorangblog admin OAuth token exchange
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=ubuntu
+WorkingDirectory=/opt/xiaorang-oauth
+EnvironmentFile=/etc/xiaorang-oauth.env
+ExecStart=/usr/bin/node /opt/xiaorang-oauth/oauth-server.js
+Restart=always
+RestartSec=3
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+
+[Install]
+WantedBy=multi-user.target
