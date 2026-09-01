@@ -5,4 +5,5 @@ db.json
 npm-debug.log*
 .DS_Store
 source/js/md-copy.js 
+source/js/admin.js
 server.log 

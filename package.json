@@ -10,9 +10,10 @@
     "prepare": "git config core.hooksPath .githooks || exit 0",
     "images": "node tools/collect-images.mjs",
     "bundle": "esbuild tools/md-copy.src.js --bundle --minify --format=iife --target=es2018 --outfile=source/js/md-copy.js",
-    "build": "npm run images && npm run bundle && hexo generate",
+    "bundle:admin": "esbuild tools/admin.src.js --bundle --minify --format=iife --target=es2018 --outfile=source/js/admin.js",
+    "build": "npm run images && npm run bundle && npm run bundle:admin && hexo generate",
     "clean": "hexo clean",
-    "server": "npm run images && npm run bundle && hexo server",
+    "server": "npm run images && npm run bundle && npm run bundle:admin && hexo server",
     "new": "hexo new"
   },
   "license": "MIT",
@@ -37,6 +38,7 @@
     "esbuild": "^0.28.2",
     "fflate": "^0.8.3",
     "jsdom": "^30.0.1",
+    "markdown-it": "^14.3.1",
     "turndown": "^7.2.4",
     "turndown-plugin-gfm": "^1.0.2"
   }

@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>写作后台 · Rang Xiao's Blog</title>
+  <link rel="stylesheet" href="/css/admin.css">
+</head>
+<body
+  data-repo-owner="Rang-Xiao"
+  data-repo-name="xiaorangblog.cn"
+  data-branch="main"
+  data-posts-dir="source/_posts"
+  data-site-url="https://xiaorangblog.cn"
+  data-oauth-base="https://REPLACE-ME.workers.dev"
+>
+  <header class="topbar">
+    <span class="brand">写作后台</span>
+    <div class="topbar-right">
+      <span id="user-box" class="user-box" hidden>
+        <img id="user-avatar" alt="" width="24" height="24">
+        <span id="user-name"></span>
+      </span>
+      <button id="logout-btn" class="btn btn-ghost" hidden>退出</button>
+    </div>
+  </header>
+
+  <main>
+    <section id="login-view" class="login-view">
+      <h1>用 GitHub 账号登录</h1>
+      <p class="hint">只有本仓库的 collaborator 才能提交文章，权限由 GitHub 校验。</p>
+      <button id="login-btn" class="btn btn-primary">GitHub 登录</button>
+      <p id="login-error" class="error" hidden></p>
+    </section>
+
+    <section id="editor-view" class="editor-view" hidden>
+      <aside class="sidebar">
+        <button id="new-post-btn" class="btn btn-primary block">新建文章</button>
+        <div class="sidebar-title">已有文章</div>
+        <ul id="post-list" class="post-list"></ul>
+      </aside>
+
+      <div class="workspace">
+        <div class="meta-grid">
+          <label>标题<input id="field-title" type="text" placeholder="文章标题"></label>
+          <label>文件名<input id="field-slug" type="text" placeholder="my-post"></label>
+          <label>日期<input id="field-date" type="datetime-local"></label>
+          <label>标签<input id="field-tags" type="text" placeholder="逗号分隔"></label>
+          <label>分类<input id="field-categories" type="text" placeholder="逗号分隔"></label>
+        </div>
+
+        <div class="panes">
+          <textarea id="editor" class="editor" placeholder="正文用 Markdown 书写，图片可直接拖拽或粘贴"></textarea>
+          <div id="preview" class="preview"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer id="statusbar" class="statusbar" hidden>
+    <span id="status-text" class="status-text">就绪</span>
+    <a id="status-link" class="status-link" target="_blank" rel="noopener" hidden>查看</a>
+    <button id="publish-btn" class="btn btn-primary">提交并构建</button>
+  </footer>
+
+  <script src="/js/admin.js"></script>
+</body>
+</html>
