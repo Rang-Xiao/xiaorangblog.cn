@@ -5,10 +5,10 @@
 
 ## 一次性配置
 
-### 1. 开启 GitHub Pages（Actions 部署）
+### 1. 确认 GitHub Pages 走 Actions 部署
 
-仓库 Settings → Pages → Build and deployment → Source 选 **GitHub Actions**。
-流水线见 `.github/workflows/deploy.yml`，push `main` 或手动 `Run workflow` 都会触发。
+仓库 Settings → Pages → Build and deployment → Source 为 **GitHub Actions**（当前已是）。
+流水线见 `.github/workflows/pages.yml`，push `main` 或手动 `Run workflow` 都会触发。
 
 ### 2. 建 GitHub OAuth App
 
