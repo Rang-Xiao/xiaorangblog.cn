@@ -15,7 +15,9 @@ export function createClient(token, owner, repo, branch) {
 
     if (!res.ok) {
       const detail = await res.text();
-      throw new Error(`${res.status} ${res.statusText} ${detail.slice(0, 200)}`);
+      const error = new Error(`${res.status} ${res.statusText} ${detail.slice(0, 200)}`);
+      error.status = res.status;
+      throw error;
     }
 
     return res.status === 204 ? null : res.json();

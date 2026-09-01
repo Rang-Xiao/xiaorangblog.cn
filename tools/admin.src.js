@@ -44,6 +44,25 @@ function setStatus(text, isError) {
   ui.statusText.classList.toggle('is-error', Boolean(isError));
 }
 
+function backToLogin(message) {
+  clearToken();
+  state.client = null;
+  if (state.stopWatch) state.stopWatch();
+
+  ui.editorView.hidden = true;
+  ui.statusbar.hidden = true;
+  ui.userBox.hidden = true;
+  ui.logoutBtn.hidden = true;
+  ui.loginView.hidden = false;
+  ui.loginBtn.disabled = false;
+  ui.loginError.textContent = message;
+  ui.loginError.hidden = false;
+}
+
+function isAuthError(err) {
+  return err.status === 401;
+}
+
 function setStatusLink(url, label) {
   ui.statusLink.hidden = !url;
   if (url) {
@@ -90,6 +109,7 @@ async function loadPosts() {
   try {
     files = await state.client.list(cfg.postsDir);
   } catch (err) {
+    if (isAuthError(err)) return backToLogin('登录已失效，请重新登录');
     setStatus(`读取文章列表失败：${err.message}`, true);
     return;
   }
@@ -127,6 +147,7 @@ async function openPost(file, li) {
     setStatus(`已载入 ${file.name}`);
     setStatusLink(null);
   } catch (err) {
+    if (isAuthError(err)) return backToLogin('登录已失效，请重新登录');
     setStatus(`载入失败：${err.message}`, true);
   }
 }
@@ -213,8 +234,9 @@ async function publish() {
       }
     });
   } catch (err) {
-    setStatus(`提交失败：${err.message}`, true);
     ui.publishBtn.disabled = false;
+    if (isAuthError(err)) return backToLogin('登录已失效，请重新登录后再提交');
+    setStatus(`提交失败：${err.message}`, true);
   }
 }
 
@@ -244,9 +266,7 @@ function bindEvents() {
       const token = await login(cfg.oauthBase);
       await enterEditor(token);
     } catch (err) {
-      clearToken();
-      ui.loginError.textContent = err.message;
-      ui.loginError.hidden = false;
+      backToLogin(err.message);
     } finally {
       ui.loginBtn.disabled = false;
     }
@@ -302,9 +322,7 @@ async function init() {
   try {
     await enterEditor(token);
   } catch (err) {
-    clearToken();
-    ui.loginError.textContent = err.message;
-    ui.loginError.hidden = false;
+    backToLogin(err.message);
   }
 }
 

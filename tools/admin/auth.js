@@ -14,8 +14,10 @@ export function clearToken() {
 }
 
 export function login(oauthBase) {
+  const base = oauthBase || location.origin;
+
   return new Promise((resolve, reject) => {
-    const popup = window.open(`${oauthBase}/auth`, 'github-oauth', 'width=720,height=760');
+    const popup = window.open(`${base}/auth`, 'github-oauth', 'width=720,height=760');
     if (!popup) {
       reject(new Error('弹窗被拦截，请允许本站弹出窗口'));
       return;
@@ -35,7 +37,7 @@ export function login(oauthBase) {
 
     function onMessage(event) {
       if (typeof event.data !== 'string' || !event.data.startsWith(MESSAGE_PREFIX)) return;
-      if (new URL(oauthBase).origin !== event.origin) return;
+      if (new URL(base).origin !== event.origin) return;
 
       cleanup();
 

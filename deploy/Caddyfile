@@ -1,4 +1,11 @@
 oauth.xiaorangblog.cn {
 	encode zstd gzip
-	reverse_proxy 127.0.0.1:8787
+
+	@api path /auth /callback /healthz
+	reverse_proxy @api 127.0.0.1:8787
+
+	root * /srv/xiaorang-admin
+	file_server
+
+	redir / /admin/ permanent
 }
